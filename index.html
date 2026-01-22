@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Character encoding for proper text rendering -->
+  <meta charset="UTF-8">
+
+  <!-- Ensures responsive scaling on mobile and tablets -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Title shown on browser tab -->
+  <title>Habitify</title>
+
+  <!-- Link to external stylesheet -->
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Favicon shown in browser tab -->
+  <link rel="icon" type="image/avif" href="favicon.avif">
+</head>
+<body>
+
+  <!-- Main application wrapper -->
+  <div class="app">
+
+    <!-- App heading -->
+    <h1>✨ Habitify</h1>
+
+    <!-- =========================
+         Insights / Statistics Section
+         ========================= -->
+    <section class="stats-dashboard habits">
+      <h2>Your Insights</h2>
+
+      <!-- Grid container for stat cards -->
+      <div class="stats-grid">
+
+        <!-- Total habits completed (all time) -->
+        <div class="stat-card">
+          <div id="total-completed-alltime">0</div>
+          <strong>Total Done</strong>
+        </div>
+
+        <!-- Best streak achieved so far -->
+        <div class="stat-card">
+          <div id="best-streak-display">0</div>
+          <strong>Best Streak</strong>
+        </div>
+
+        <!-- Average progress percentage -->
+        <div class="stat-card">
+          <div id="avg-progress">0%</div>
+          <strong>Avg. Progress</strong>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =========================
+         Daily Habits Section
+         ========================= -->
+    <section class="habits">
+      <h2>Daily Progress</h2>
+
+      <!-- Button to reveal add-habit form -->
+      <button class="add-btn">+ New Habit</button>
+
+      <!-- Displays the current active streak -->
+      <div id="streak-display">
+        🔥 Current Streak: <span id="streak-count">0</span> Days
+      </div>
+
+      <!-- Progress bar section (hidden initially) -->
+      <div id="progress-container" class="hidden">
+        <span class="progress-text" id="progress-text"></span>
+
+        <!-- Progress bar wrapper -->
+        <div class="progress-bar">
+          <!-- Filled portion controlled by JavaScript -->
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+
+      <!-- Habit items are dynamically inserted here -->
+      <div id="habit-list"></div>
+
+      <!-- Add habit form (hidden by default) -->
+      <div id="add-habit-form" class="add-habit-form hidden">
+
+        <!-- Input for habit name -->
+        <input type="text" id="new-habit-input" placeholder="Enter habit name...">
+
+        <!-- Dropdown to choose habit category -->
+        <select id="habit-tag">
+          <option value="General">General</option>
+          <option value="Health">Health</option>
+          <option value="Study">Study</option>
+          <option value="Work">Work</option>
+        </select>
+
+        <!-- Button to save new habit -->
+        <button id="save-habit-btn">Add</button>
+      </div>
+
+      <!-- Message shown when all habits are completed -->
+      <div id="all-done" class="hidden">🎉 All set for today!</div>
+    </section>
+
+    <!-- =========================
+         Focus Timer Section
+         ========================= -->
+    <section class="habits focus-timer">
+      <h2>⏱️ Focus Timer</h2>
+
+      <!-- Countdown timer display -->
+      <div id="timer-display">25:00</div>
+
+      <!-- Timer control buttons -->
+      <div class="timer-controls">
+        <button id="start-timer">Start</button>
+        <button id="pause-timer">Pause</button>
+        <button id="reset-timer">Reset</button>
+      </div>
+
+      <!-- Displays current timer state -->
+      <p id="timer-status">Ready to focus?</p>
+    </section>
+
+    <!-- =========================
+         Calendar Section
+         ========================= -->
+    <section class="calendar-section">
+
+      <!-- Calendar header with navigation buttons -->
+      <div class="calendar-header">
+        <button id="prev-month">◀</button>
+        <h2 id="calendar-title"></h2>
+        <button id="next-month">▶</button>
+      </div>
+
+      <!-- Calendar grid generated dynamically -->
+      <div class="calendar-grid" id="calendar-grid"></div>
+    </section>
+
+    <!-- =========================
+         Data Tools Section
+         ========================= -->
+    <section class="habits data-tools">
+      <h3>📊 Data Tools</h3>
+
+      <!-- Buttons for exporting and resetting data -->
+      <div class="data-tools-buttons">
+        <button id="export-btn">Export CSV</button>
+        <button id="reset-history-btn">Reset History</button>
+      </div>
+    </section>
+
+    <!-- =========================
+         History & Reflection Modal
+         ========================= -->
+    <div id="history-modal" class="modal hidden">
+
+      <!-- Modal content box -->
+      <div class="modal-content">
+
+        <!-- Selected date display -->
+        <h3 id="modal-date">Date</h3>
+
+        <!-- List of habits for selected date -->
+        <div id="modal-habit-list"></div>
+
+        <!-- Visual separator -->
+        <hr style="border: none; border-top: 1px solid #e0e0e0; margin: 20px 0;">
+
+        <!-- Daily reflection input -->
+        <div class="reflection-area">
+          <h4>Daily Reflection</h4>
+          <textarea id="daily-note" placeholder="How did today go?"></textarea>
+        </div>
+
+        <!-- Save reflection and close modal -->
+        <button id="close-modal">Save & Close</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Main JavaScript file -->
+  <script src="script.js"></script>
+
+</body>
+</html>
