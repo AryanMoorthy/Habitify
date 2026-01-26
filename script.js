@@ -524,100 +524,88 @@ document.getElementById("close-modal").addEventListener("click", function () {
 let viewDate = new Date();
 
 function renderCalendar() {
-
   const grid = document.getElementById("calendar-grid");
   grid.innerHTML = "";
-
   const year = viewDate.getFullYear();
   const month = viewDate.getMonth();
 
-  // Calendar header (Month + Year)
   document.getElementById("calendar-title").textContent =
     viewDate.toLocaleString("default", { month: "long", year: "numeric" });
 
-  // Weekday headers
-  const daysOfWeek = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-  daysOfWeek.forEach(function (day) {
-    const dayLabel = document.createElement("div");
-    dayLabel.textContent = day;
-    dayLabel.className = "weekday-label";
-    grid.appendChild(dayLabel);
-  });
-
-  // Calculate calendar layout
   const firstDay = new Date(year, month, 1).getDay();
   const totalDays = new Date(year, month + 1, 0).getDate();
 
-  // Empty cells before first day
   for (let i = 0; i < firstDay; i++) {
-    const emptyCell = document.createElement("div");
-    emptyCell.className = "empty-cell";
-    grid.appendChild(emptyCell);
+    const empty = document.createElement("div");
+    empty.className = "empty-cell";
+    grid.appendChild(empty);
   }
 
-  // Render each day
-  for (let day = 1; day <= totalDays; day++) {
+  // --- LOGIC START: Find the oldest day in local storage ---
+  const historyKeys = Object.keys(completedDays);
+  let oldestDate = new Date();
+  oldestDate.setHours(0, 0, 0, 0);
 
+  if (historyKeys.length > 0) {
+    historyKeys.sort(); // Keys are yyyy-m-d, sorting gives earliest
+    const p = historyKeys[0].split("-");
+    oldestDate = new Date(p[0], p[1] - 1, p[2]);
+    oldestDate.setHours(0, 0, 0, 0);
+  }
+  const todayAtMidnight = new Date();
+  todayAtMidnight.setHours(0, 0, 0, 0);
+  // --- LOGIC END ---
+
+  for (let day = 1; day <= totalDays; day++) {
     const cell = document.createElement("div");
     cell.textContent = day;
-    cell.classList.add("calendar-day");
+    cell.className = "calendar-day";
 
     const key = year + "-" + (month + 1) + "-" + day;
     const data = completedDays[key];
+    const cellDate = new Date(year, month, day);
+    cellDate.setHours(0, 0, 0, 0);
 
-    // Apply status color
+    // Check if day should be red: it's after oldest day, before today, and has no/zero data
     if (data) {
       if (data.percent === 100) cell.classList.add("done");
       else if (data.percent > 0) cell.classList.add("partial");
       else cell.classList.add("missed");
+    } else if (cellDate < todayAtMidnight && cellDate >= oldestDate && habits.length > 0) {
+      cell.classList.add("missed");
     }
 
-    // Highlight today
     if (key === todayKey) cell.classList.add("today");
 
-    // Open history modal on click
     cell.addEventListener("click", function () {
-
       currentModalKey = key;
       const hData = completedDays[key];
+      document.getElementById("modal-date").textContent = day + "-" + (month + 1) + "-" + year;
+      document.getElementById("daily-note").value = (hData && hData.note) ? hData.note : "";
 
-      // Format date as dd-mm-yyyy
-      const parts = key.split("-");
-      document.getElementById("modal-date").textContent =
-        parts[2] + "-" + parts[1] + "-" + parts[0];
-
-      // Load note
-      document.getElementById("daily-note").value =
-        hData && hData.note ? hData.note : "";
-
-      // Render habit history
-      const mList = document.getElementById("modal-habit-list");
+      // Fallback to current habits if the day is 'missed' and has no historical data
+      const tasksToShow = hData ? hData.tasks : (cellDate < todayAtMidnight && cellDate >= oldestDate ? habits : null);
+      
       let historyHtml = "";
-
-      if (hData && hData.tasks) {
-        hData.tasks.forEach(function (t) {
-          const symbol = t.completed ? "✓" : "✗";
-          const color = t.completed ? "#4caf50" : "#f44336";
-          historyHtml +=
-            '<div class="history-row">' +
-            '<span>' + t.name + '</span>' +
-            '<strong style="color:' + color + '">' + symbol + '</strong>' +
-            '</div>';
+      if (tasksToShow) {
+        tasksToShow.forEach(function (t) {
+          const isDone = hData ? t.completed : false;
+          const symbol = isDone ? "✓" : "✗";
+          const color = isDone ? "#4caf50" : "#f44336";
+          historyHtml += '<div class="history-row"><span>' + t.name + '</span><strong style="color:' + color + '">' + symbol + '</strong></div>';
         });
       }
 
-      mList.innerHTML = historyHtml || "No data";
+      document.getElementById("modal-habit-list").innerHTML = historyHtml || "No habits recorded.";
       document.getElementById("history-modal").classList.remove("hidden");
     });
 
     grid.appendChild(cell);
   }
 
-  // Pad end of calendar row
+  // Padding for calendar grid
   const totalCellsUsedSoFar = firstDay + totalDays;
-  const cellsNeededToFinishRow =
-    (7 - (totalCellsUsedSoFar % 7)) % 7;
-
+  const cellsNeededToFinishRow = (7 - (totalCellsUsedSoFar % 7)) % 7;
   for (let j = 0; j < cellsNeededToFinishRow; j++) {
     const endEmptyCell = document.createElement("div");
     endEmptyCell.className = "empty-cell";
