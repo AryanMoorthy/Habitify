@@ -5,6 +5,13 @@ The application runs **entirely on the client side** using browser storage and r
 
 ---
 
+## 🌐 Live Demo
+
+Check out the live app here: [Habitify](https://aryanmoorthy.github.io/Habitify/)
+
+---
+
+
 ## 📌 Project Overview
 
 Habitify allows users to:
